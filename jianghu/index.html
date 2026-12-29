@@ -13,7 +13,7 @@
 <link rel="canonical" href="https://mudwap.cn/jianghu/">
 <style>
 body{margin:0;background:#f7f1e3;color:#3a3226;font-family:"KaiTi","STKaiti",serif;line-height:1.8}
-main{max-width:640px;margin:0 auto;padding:32px 20px 48px}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
 h1{font-size:30px;letter-spacing:3px;margin:0 0 4px}
 .sub{color:#8a7a5c;margin:0 0 20px}
 h2{font-size:20px;margin:24px 0 6px}
@@ -28,7 +28,11 @@ a.more{margin-left:14px;color:#8c4a2f}
 footer{text-align:center;color:#a08c68;font-size:14px;margin-top:32px}
 .center{text-align:center}
 img.hero{width:100%;border-radius:10px;border:1px solid #e3d5b8;margin:8px 0 16px}
-img.thumb{width:100%;border-radius:8px;border:1px solid #e3d5b8;margin:6px 0}
+img.thumb{width:100%;aspect-ratio:3/1;object-fit:cover;display:block;border-radius:8px 8px 0 0}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+.feat{background:#fffdf6;border:1px solid #e3d5b8;border-radius:10px;overflow:hidden}
+.feat p{margin:0;padding:10px 14px 14px}
+@media(max-width:520px){.feats{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -41,14 +45,14 @@ img.thumb{width:100%;border-radius:8px;border:1px solid #e3d5b8;margin:6px 0}
 <p>江湖里有 220 处地点、331 种怪物、869 种物品装备、218 个成就，从洛阳城外一路打到关外漠北，有的玩。</p>
 
 <h2>江湖玩法</h2>
-<ul>
-<li><img class="thumb" loading="lazy" src="https://cdn.jsdelivr.net/gh/cainiaogit/wenzi-jianghu-assets@3128cafe7a7b630b8d976a0919b837af77bf8f09/places/shaolin.jpg" alt="门派武学"><b>门派武学</b>：少林、武当、丐帮……拜师学艺，招式绝学、心法经脉一路修上去，转生重修更强。</li>
-<li><img class="thumb" loading="lazy" src="https://cdn.jsdelivr.net/gh/cainiaogit/wenzi-jianghu-assets@5e1fe9b1e0c31a061ed1007e2fb96a3012502a61/liandan/danlu.webp" alt="炼丹控火"><b>炼丹控火</b>：文火武火收丹三段亲手压火，火候越准丹药品级越高，开炉揭晓那一刻最上头。</li>
-<li><img class="thumb" loading="lazy" src="https://cdn.jsdelivr.net/gh/cainiaogit/wenzi-jianghu-assets@3128cafe7a7b630b8d976a0919b837af77bf8f09/places/taohuadao.jpg" alt="抓宠养成"><b>抓宠养成</b>：野外怪物打到半血就能收服，阶位资质天赋慢慢养，嗜血连击护主各有打法。</li>
-<li><img class="thumb" loading="lazy" src="https://cdn.jsdelivr.net/gh/cainiaogit/wenzi-jianghu-assets@3128cafe7a7b630b8d976a0919b837af77bf8f09/places/yangzhou.jpg" alt="帮派攻城"><b>帮派攻城</b>：加入帮派一起共建，世界 Boss、攻城战，这个江湖是活的。</li>
-<li><img class="thumb" loading="lazy" src="https://cdn.jsdelivr.net/gh/cainiaogit/wenzi-jianghu-assets@3128cafe7a7b630b8d976a0919b837af77bf8f09/places/xihu.jpg" alt="押镖跑商"><b>押镖跑商</b>：押镖、跑商、西域丝路、织造赌石……赚钱的营生一大把，每天都有事做。</li>
-<li><img class="thumb" loading="lazy" src="https://cdn.jsdelivr.net/gh/cainiaogit/wenzi-jianghu-assets@3128cafe7a7b630b8d976a0919b837af77bf8f09/places/huashan.jpg" alt="探索挖宝"><b>探索挖宝</b>：隐藏小路、秘境拼图、挖矿赌石、开匣挖宝，江湖越走越大，惊喜不断。</li>
-</ul>
+<div class="feats">
+<div class="feat"><img class="thumb" loading="lazy" src="https://cdn.jsdelivr.net/gh/cainiaogit/wenzi-jianghu-assets@3128cafe7a7b630b8d976a0919b837af77bf8f09/places/shaolin.jpg" alt="门派武学"><p><b>门派武学</b>：少林、武当、丐帮……拜师学艺，招式绝学、心法经脉一路修上去，转生重修更强。</p></div>
+<div class="feat"><img class="thumb" loading="lazy" src="https://cdn.jsdelivr.net/gh/cainiaogit/wenzi-jianghu-assets@5e1fe9b1e0c31a061ed1007e2fb96a3012502a61/liandan/danlu.webp" alt="炼丹控火"><p><b>炼丹控火</b>：文火武火收丹三段亲手压火，火候越准丹药品级越高，开炉揭晓那一刻最上头。</p></div>
+<div class="feat"><img class="thumb" loading="lazy" src="https://cdn.jsdelivr.net/gh/cainiaogit/wenzi-jianghu-assets@3128cafe7a7b630b8d976a0919b837af77bf8f09/places/taohuadao.jpg" alt="抓宠养成"><p><b>抓宠养成</b>：野外怪物打到半血就能收服，阶位资质天赋慢慢养，嗜血连击护主各有打法。</p></div>
+<div class="feat"><img class="thumb" loading="lazy" src="https://cdn.jsdelivr.net/gh/cainiaogit/wenzi-jianghu-assets@3128cafe7a7b630b8d976a0919b837af77bf8f09/places/yangzhou.jpg" alt="帮派攻城"><p><b>帮派攻城</b>：加入帮派一起共建，世界 Boss、攻城战，这个江湖是活的。</p></div>
+<div class="feat"><img class="thumb" loading="lazy" src="https://cdn.jsdelivr.net/gh/cainiaogit/wenzi-jianghu-assets@3128cafe7a7b630b8d976a0919b837af77bf8f09/places/xihu.jpg" alt="押镖跑商"><p><b>押镖跑商</b>：押镖、跑商、西域丝路、织造赌石……赚钱的营生一大把，每天都有事做。</p></div>
+<div class="feat"><img class="thumb" loading="lazy" src="https://cdn.jsdelivr.net/gh/cainiaogit/wenzi-jianghu-assets@3128cafe7a7b630b8d976a0919b837af77bf8f09/places/huashan.jpg" alt="探索挖宝"><p><b>探索挖宝</b>：隐藏小路、秘境拼图、挖矿赌石、开匣挖宝，江湖越走越大，惊喜不断。</p></div>
+</div>
 
 <h2>新手礼包</h2>
 <p>通过朋友的邀请链接注册，即得新手礼包：银两 600 两 + 金创药 ×20 + 干粮 ×10 + 修理券 ×2（绑定的）。直接注册也有新手引导和毕业礼，跟着第一课走，很快就能上手。</p>
