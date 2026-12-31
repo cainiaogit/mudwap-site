@@ -10,9 +10,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='1' width='20' height='30' rx='4' stroke='%23c8c6bb' stroke-width='2' fill='%23121214'/%3E%3Cpath fill='%23a2c5e8' d='M9 6h14v14H9z'/%3E%3Cpath fill='%23447f79' d='m9 17 5-6 5 5 4-2v6H9z'/%3E%3Cpath fill='%23f4f4f2' d='M13 23h6v5h-6z'/%3E%3C/svg%3E">
 <style>
 :root{
-  --wood:url(assets/wood.webp);
-  --metal:url(assets/metal.webp);
-  --nav:url(assets/nav.webp);
+  --wood:none;
+  --metal:none;
+  --nav:none;
   --w:min(94vw,49.6vh,532px);
   font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
   background:#744220;color:#fff;
@@ -50,7 +50,7 @@ button{-webkit-appearance:none;appearance:none}
 .tool:focus-visible,.tool[aria-expanded="true"]{outline:2px solid #fff4da;outline-offset:2px}
 @media(hover:hover){.tool:hover{background-color:#23170fee;transform:translateY(-1px)}}
 @media (max-aspect-ratio:4/5){
-  .stage::before{background-image:url(assets/desk-mobile.webp);background-size:cover}
+  .stage::before{background-image:var(--wood);background-size:cover}
   :root{--w:min(94vw,calc((100vh - 83px) * 5 / 9),532px)}
   @supports(height:100dvh){
     :root{--w:min(94vw,calc((100dvh - 83px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 5 / 9),532px)}
@@ -175,7 +175,7 @@ body.ime .tools{visibility:hidden}
 </head>
 <body>
 <main class="stage">
-  <div id="boot" style="position:absolute;inset:0;display:grid;place-items:center;background:#2a1a0e;color:#e8dcc8;font:16px/1.6 sans-serif;z-index:99;text-align:center;padding:20px">掌中旧时光<br>正在开机…<br><small style="opacity:.7">第一次打开要多等几秒，之后就快了</small></div>
+  <div id="boot" style="position:absolute;inset:0;display:grid;place-items:center;background:#2a1a0e;color:#e8dcc8;font:16px/1.6 sans-serif;z-index:99;text-align:center;padding:20px"><div>掌中旧时光<br>正在开机… <span id="bootpct">0%</span><div style="width:min(260px,70vw);height:10px;margin:12px auto 6px;border:1px solid #e8dcc866;border-radius:5px;overflow:hidden;background:#0006"><div id="bootbar" style="height:100%;width:0;background:#9dbb6a;transition:width .15s"></div></div><small id="bootinfo" style="opacity:.75">正在连接…</small></div></div>
   <h1 class="sr">掌中旧时光 · 诺基亚功能机与神话Q传</h1>
   <nav class="tools" aria-label="模拟器设置">
     <button class="tool" id="sound" aria-label="按键音效" aria-pressed="true" title="关闭按键音效">
@@ -206,7 +206,72 @@ body.ime .tools{visibility:hidden}
   </section>
 
 </main>
-<script src="app.js" defer></script>
+<script>
+(() => {
+  const PIN = "02e989ea569b41026a23c7656d5b45dd12b10dde";
+  const MIRRORS = [
+    "https://gcore.jsdelivr.net/gh/cainiaogit/mudwap-site@" + PIN + "/nokia/play/",
+    "https://cdn.jsdelivr.net/gh/cainiaogit/mudwap-site@" + PIN + "/nokia/play/"
+  ];
+  const mobileBg = matchMedia("(max-aspect-ratio:4/5)").matches;
+  // expected = approximate transfer bytes (app.js is gzipped/brotli on CDN)
+  const RES = [
+    {key:"app",   path:"app.js",                          expect:395000, label:"开机程序"},
+    {key:"metal", path:"assets/metal.webp",               expect:56028,  label:"机身"},
+    {key:"nav",   path:"assets/nav.webp",                 expect:26892,  label:"按键"},
+    {key:"bg",    path:mobileBg?"assets/desk-mobile.webp":"assets/wood.webp",
+                  expect:mobileBg?51436:55768,             label:"桌面"}
+  ];
+  const total = RES.reduce((n,r)=>n+r.expect,0);
+  const got = {}; let usedBase = "";
+  const pctEl=document.getElementById("bootpct"), barEl=document.getElementById("bootbar"), infoEl=document.getElementById("bootinfo");
+  function paint(label){
+    const done = RES.reduce((n,r)=>n+Math.min(got[r.key]||0,r.expect),0);
+    const pct = Math.min(100, Math.floor(done/total*100));
+    if(pctEl) pctEl.textContent = pct + "%";
+    if(barEl) barEl.style.width = pct + "%";
+    if(infoEl) infoEl.textContent = (label||"正在开机") + " · " + Math.round(done/1024) + " / " + Math.round(total/1024) + " KB";
+  }
+  async function fetchRes(r){
+    let lastErr;
+    for(const base of MIRRORS){
+      try{
+        const ctl = new AbortController();
+        let timer = setTimeout(()=>ctl.abort(), 7000);
+        const resp = await fetch(base + r.path, {signal:ctl.signal});
+        if(!resp.ok) throw new Error(resp.status);
+        const reader = resp.body.getReader(); const chunks=[]; let n=0;
+        for(;;){
+          clearTimeout(timer); timer=setTimeout(()=>ctl.abort(), 10000);
+          const {done,value} = await reader.read();
+          if(done) break;
+          chunks.push(value); n+=value.length; got[r.key]=n; paint("下载" + r.label);
+        }
+        clearTimeout(timer);
+        got[r.key]=r.expect; paint("下载" + r.label);
+        if(r.key==="app") usedBase = base;
+        return new Blob(chunks);
+      }catch(e){ lastErr=e; got[r.key]=0; paint("换线路重试"); }
+    }
+    throw lastErr;
+  }
+  const jobs = {}; RES.forEach(r=>jobs[r.key]=fetchRes(r));
+  const root=document.documentElement.style;
+  jobs.bg.then(b=>root.setProperty("--wood","url("+URL.createObjectURL(b)+")")).catch(()=>{});
+  Promise.all([jobs.app,jobs.metal,jobs.nav]).then(async ([appBlob,metalBlob,navBlob])=>{
+    root.setProperty("--metal","url("+URL.createObjectURL(metalBlob)+")");
+    root.setProperty("--nav","url("+URL.createObjectURL(navBlob)+")");
+    let code = await appBlob.text();
+    if(usedBase) code = code.split('"assets/').join('"'+usedBase+'assets/');
+    const s=document.createElement("script");
+    s.textContent = code;
+    document.body.appendChild(s); // app.js removes #boot; background may still be loading
+  }).catch(()=>{
+    if(infoEl) infoEl.textContent = "CDN 连接不上，检查网络后刷新重试";
+  });
+  paint("正在连接");
+})();
+</script>
 <!--
 Original display wallpapers • built-in ImageGen, embedded as lake.webp and night.webp
 Create an original photographic image as a 2007 era candybar feature phone wallpaper. Portrait format 4:5. FULL BLEED photograph, no phone frame, no letters, no typography, no logo, no overlays. Classic simple intense blue mountain mirror lake, gorgeous uplifting colors of the early digital photography era. The upper half (top 48 percent of image) is beautiful open medium royal blue sky shading into clear cyan-blue near horizon, keep that area empty and saturated blue with just soft white edges of 2 or 3 little wispy white clouds near right edge. The middle band: distant crisp snowcapped alpine peaks on the left, V shaped valley, pine-covered evergreen hills at both sides framing a perfect turquoise alpine lake. Lower right foreground a sunny bright grassy bank with one characteristic small solitary leafy green tree in afternoon sunlight, silhouetted against water. Lower third: deep pure blue mirror lake with clear reflections of mountains and the tree. Very simple scenic composition, a few strong graphic shapes, vibrant saturated blue and green palette, late summer postcard look, clear idyllic sunlight. Optimized composition to remain recognizable when shrunk down to 176 pixels. NO people, NO modern phone mockup, NO time or status bar, no boats, NO watermarks.
